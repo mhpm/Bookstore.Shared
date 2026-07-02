@@ -30,8 +30,8 @@ dotnet pack -c Release
 Esto generará el archivo `.nupkg` actualizado en la ruta:
 `src/Shared/bin/Release/Bookstore.Shared.[Version].nupkg`
 
-### Paso 4: Copiar el nuevo paquete a los microservicios
-Para que los microservicios puedan consumir la nueva versión localmente y en Docker/Render, debes copiar el nuevo archivo `.nupkg` generado a las respectivas carpetas `LocalNuGetFeed` de la solución.
+### Paso 4: Publicar el nuevo paquete a GitHub Packages
+Para que los microservicios puedan consumir la nueva versión tanto en desarrollo local como en los contenedores de Docker y en Render, debes subir el archivo `.nupkg` generado a GitHub Packages.
 
 Puedes ejecutar el siguiente comando en PowerShell desde la raíz de la solución `Bookstore`:
 
@@ -39,12 +39,9 @@ Puedes ejecutar el siguiente comando en PowerShell desde la raíz de la solució
 # Reemplaza 1.0.1 por la versión que hayas generado
 $version = "1.0.1"
 
-Copy-Item "Bookstore.Shared\src\Shared\bin\Release\Bookstore.Shared.$version.nupkg" "LocalNuGetFeed\"
-Copy-Item "Bookstore.Shared\src\Shared\bin\Release\Bookstore.Shared.$version.nupkg" "Bookstore.InventoryService\LocalNuGetFeed\"
-Copy-Item "Bookstore.Shared\src\Shared\bin\Release\Bookstore.Shared.$version.nupkg" "Bookstore.OrderService\LocalNuGetFeed\"
+# Sube el paquete al feed de GitHub Packages
+dotnet nuget push "Bookstore.Shared\src\Shared\bin\Release\Bookstore.Shared.$version.nupkg" --source "https://nuget.pkg.github.com/mhpm/index.json" --api-key "TU_GITHUB_PAT"
 ```
-
-*(Opcional: Elimina los archivos `.nupkg` de las versiones anteriores para mantener limpio tu historial de Git).*
 
 ### Paso 5: Actualizar la referencia en los microservicios
 Finalmente, ve a cada microservicio y actualiza la referencia de versión en sus archivos `.csproj` ([InventoryService.csproj](file:///c:/Users/miche/Desktop/Bookstore/Bookstore.InventoryService/src/InventoryService/InventoryService.csproj) y [OrderService.csproj](file:///c:/Users/miche/Desktop/Bookstore/Bookstore.OrderService/src/OrderService/OrderService.csproj)):
